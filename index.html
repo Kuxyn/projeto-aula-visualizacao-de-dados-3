@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Data Clean Flow | Cientista de Dados</title>
+    <style>
+        /* =========================================
+           UX/UI & IDENTIDADE VISUAL
+           Foco em legibilidade e contraste (Acessibilidade)
+        ========================================= */
+        :root {
+            --bg-color: #f8fafc;
+            --surface: #ffffff;
+            --primary: #0284c7;
+            --primary-hover: #0369a1;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+            --success: #10b981;
+            --warning: #f59e0b;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: system-ui, -apple-system, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            line-height: 1.6;
+            padding: 2rem 1rem;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: var(--surface);
+            padding: 2rem;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+
+        header {
+            border-bottom: 2px solid var(--border);
+            padding-bottom: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        h1 { color: var(--primary); font-size: 1.8rem; }
+        p.subtitle { color: var(--text-muted); font-size: 0.95rem; }
+
+        /* Controles e Botões */
+        .controls-section {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+            margin-bottom: 2rem;
+            background: #f1f5f9;
+            padding: 1.5rem;
+            border-radius: 8px;
+            border: 1px dashed #cbd5e1;
+        }
+
+        button, .file-label {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+            font-size: 0.9rem;
+            display: inline-block;
+        }
+
+        button:hover, .file-label:hover { background-color: var(--primary-hover); }
+        button:disabled { background-color: var(--text-muted); cursor: not-allowed; }
+
+        .btn-secondary { background-color: var(--warning); color: #fff; }
+        .btn-secondary:hover { background-color: #d97706; }
+        
+        .btn-success { background-color: var(--success); }
+        .btn-success:hover { background-color: #059669; }
+
+        input[type="file"] { display: none; }
+
+        /* Tabelas */
+        .table-wrapper {
+            overflow-x: auto;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            margin-top: 1rem;
+        }
+
+        table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+        th, td { padding: 0.75rem 1rem; text-align: left; border-bottom: 1px solid var(--border); }
+        th { background-color: #f8fafc; font-weight: 600; color: var(--text-main); }
+        tr:hover td { background-color: #f1f5f9; }
+        
+        .highlight-null { color: var(--warning); font-style: italic; font-weight: bold; }
+        
+        .hidden { display: none !important; }
+        .stats-box { margin-top: 1rem; font-size: 0.9rem; color: var(--text-muted); }
+
+        /* Seção de Instruções / README integrado */
+        .readme-section {
+            margin-top: 3rem;
+            padding-top: 2rem;
+            border-top: 2px solid var(--border);
+            font-size: 0.9rem;
+            color: var(--text-muted);
+        }
+        .readme-section h3 { color: var(--text-main); margin-bottom: 0.5rem; }
+        code { background: #e2e8f0; padding: 0.2rem 0.4rem; border-radius: 4px; color: #b91c1c; }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <header>
+            <h1>Data Clean Flow</h1>
+            <p class="subtitle">Laboratório prático de tratamento de dados • Escopo exclusivo do Cientista de Dados</p>
+        </header>
+
+        <!-- Controles de Entrada de Dados -->
+        <section class="controls-section">
+            <div>
+                <label for="csvFile" class="file-label">1. Fazer Upload de CSV</label>
+                <input type="file" id="csvFile" accept=".csv">
+            </div>
+            <span>ou</span>
+            <button id="btnLoadExample" class="btn-secondary">Carregar Dataset de Exemplo</button>
+            
+            <div style="width: 100%; margin-top: 1rem;">
+                <button id="btnProcess" disabled>2. Aplicar Pipeline de Limpeza</button>
+                <button id="btnDownload" class="btn-success hidden">3. Baixar CSV Limpo</button>
+            </div>
+        </section>
+
+        <!-- Visualização dos Dados -->
+        <section id="dataView" class="hidden">
+            <h2 id="viewTitle">Visualização Prévia (Dados Brutos)</h2>
+            <p id="dataStats" class="stats-box"></p>
+            <div class="table-wrapper">
+                <table id="dataTable">
+                    <thead id="tableHead"></thead>
+                    <tbody id="tableBody"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- README Integrado -->
+        <section class="readme-section">
+            <h3>📖 Sobre este Projeto Didático</h3>
+            <p>Este sistema ensina na prática o tratamento e inclusão de dados (Data Cleaning). Foi desenvolvido em um único arquivo (Single Page Application) sem frameworks, operando via manipulação de DOM e lógica em JavaScript.</p>
+            <br>
+            <h3>🚀 Como fazer o deploy no Vercel</h3>
+            <ol>
+                <li>Crie um repositório público no GitHub.</li>
+                <li>Faça o upload deste único arquivo com o nome exato de <code>index.html</code>.</li>
+                <li>Acesse o <a href="https://vercel.com" target="_blank">Vercel</a>, faça login com o GitHub e clique em "Add New Project".</li>
+                <li>Importe o repositório. Não é necessário configurar variáveis de ambiente ou comandos de build. Clique em "Deploy".</li>
+            </ol>
+        </section>
+    </div>
+
+    <script>
+        /* =========================================
+           LÓGICA DO CIENTISTA DE DADOS (FRONT-END)
+           Simulando operações de Pandas/Python via JS
+        ========================================= */
+
+        // Dataset de exemplo embutido para testes rápidos
+        const MOCK_CSV = `id,nome_aluno,nota_matematica,status
+1,joao silva,8.5,ativo
+2,maria oliveira,,ativo
+3,carlos souza,7.0,inativo
+1,joao silva,8.5,ativo
+4, ana costa ,9.0, ATIVO
+5,pedro,,`;
+
+        // Elementos do DOM
+        const csvFileInput = document.getElementById('csvFile');
+        const btnLoadExample = document.getElementById('btnLoadExample');
+        const btnProcess = document.getElementById('btnProcess');
+        const btnDownload = document.getElementById('btnDownload');
+        const dataView = document.getElementById('dataView');
+        const tableHead = document.getElementById('tableHead');
+        const tableBody = document.getElementById('tableBody');
+        const viewTitle = document.getElementById('viewTitle');
+        const dataStats = document.getElementById('dataStats');
+
+        // Estado da aplicação
+        let currentHeaders = [];
+        let currentRows = [];
+        let isProcessed = false;
+
+        // 1. CARREGAR DADOS
+        btnLoadExample.addEventListener('click', () => {
+            parseCSVContent(MOCK_CSV);
+            viewTitle.textContent = "Visualização Prévia (Dataset de Exemplo Bruto)";
+            isProcessed = false;
+        });
+
+        csvFileInput.addEventListener('change', (event) => {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                parseCSVContent(e.target.result);
+                viewTitle.textContent = \`Visualização Prévia (\${file.name})\`;
+                isProcessed = false;
+            };
+            reader.readAsText(file);
+        });
+
+        // Função auxiliar para interpretar o CSV bruto
+        function parseCSVContent(csvText) {
+            const lines = csvText.split('\\n').filter(line => line.trim() !== '');
+            if (lines.length === 0) return;
+
+            currentHeaders = lines[0].split(',').map(h => h.trim().toLowerCase());
+            currentRows = [];
+
+            for (let i = 1; i < lines.length; i++) {
+                const cols = lines[i].split(',');
+                currentRows.push(cols);
+            }
+
+            renderTable();
+            btnProcess.disabled = false;
+            btnDownload.classList.add('hidden');
+            dataView.classList.remove('hidden');
+        }
+
+        // 2. PIPELINE DE TRATAMENTO DE DADOS (DATA CLEANING)
+        btnProcess.addEventListener('click', () => {
+            let nulosPreenchidos = 0;
+            let linhasDuplicadasRemovidas = 0;
+            
+            const seenRows = new Set();
+            const cleanedRows = [];
+
+            currentRows.forEach(row => {
+                // Operação A: Padronização de Formatos (Title Case e Trim)
+                let cleanRow = row.map(cell => {
+                    let val = cell.trim();
+                    if(val.length > 0) {
+                        // Converte para Title Case (Ex: "joao silva" -> "Joao Silva")
+                        val = val.split(' ').map(w => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase()).join(' ');
+                    }
+                    return val;
+                });
+
+                // Operação B: Tratamento de Valores Ausentes (Imputação)
+                cleanRow = cleanRow.map(cell => {
+                    if (cell === '') {
+                        nulosPreenchidos++;
+                        return 'Não Informado';
+                    }
+                    return cell;
+                });
+
+                // Operação C: Remoção de Duplicatas Exatas
+                const rowString = cleanRow.join('|');
+                if (!seenRows.has(rowString)) {
+                    seenRows.add(rowString);
+                    cleanedRows.push(cleanRow);
+                } else {
+                    linhasDuplicadasRemovidas++;
+                }
+            });
+
+            currentRows = cleanedRows;
+            isProcessed = true;
+            
+            renderTable();
+            viewTitle.textContent = "Visualização (Dados Tratados)";
+            dataStats.textContent = \`Relatório: \${nulosPreenchidos} valores nulos imputados | \${linhasDuplicadasRemovidas} linhas duplicadas removidas.\`;
+            
+            btnProcess.disabled = true;
+            btnDownload.classList.remove('hidden');
+        });
+
+        // 3. EXPORTAR RESULTADO
+        btnDownload.addEventListener('click', () => {
+            if (!isProcessed) return;
+
+            // Remontar string CSV
+            const csvArray = [currentHeaders.join(',')];
+            currentRows.forEach(row => {
+                csvArray.push(row.join(','));
+            });
+            const csvBlob = new Blob([csvArray.join('\\n')], { type: 'text/csv' });
+            
+            // Criar link de download dinâmico
+            const url = URL.createObjectURL(csvBlob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'dataset_limpo.csv';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        });
+
+        // RENDERIZAÇÃO DA TABELA HTML
+        function renderTable() {
+            tableHead.innerHTML = '';
+            tableBody.innerHTML = '';
+
+            // Cabeçalho
+            const trHead = document.createElement('tr');
+            currentHeaders.forEach(header => {
+                const th = document.createElement('th');
+                th.textContent = header;
+                trHead.appendChild(th);
+            });
+            tableHead.appendChild(trHead);
+
+            // Linhas
+            currentRows.forEach(row => {
+                const tr = document.createElement('tr');
+                row.forEach(cell => {
+                    const td = document.createElement('td');
+                    td.textContent = cell;
+                    // Destacar visualmente onde houve imputação
+                    if (cell === 'Não Informado') {
+                        td.classList.add('highlight-null');
+                    }
+                    tr.appendChild(td);
+                });
+                tableBody.appendChild(tr);
+            });
+            
+            if(!isProcessed) {
+                dataStats.textContent = \`Total de registros: \${currentRows.length}\`;
+            }
+        }
+    </script>
+</body>
+</html>
