@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Portal de Ingestão | Ciência de Dados</title>
+    <style>
+        :root {
+            --bg-color: #0f172a;
+            --surface-color: #1e293b;
+            --border-color: #334155;
+            --primary-color: #0ea5e9;
+            --primary-hover: #0284c7;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --success: #10b981;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            line-height: 1.6;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            background-color: var(--surface-color);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 2.5rem;
+            width: 100%;
+            max-width: 800px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        }
+
+        header {
+            margin-bottom: 2rem;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 1.5rem;
+        }
+
+        h1 {
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            background: linear-gradient(to right, #38bdf8, #818cf8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        p.subtitle {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            color: var(--text-muted);
+        }
+
+        textarea {
+            width: 100%;
+            height: 150px;
+            background-color: rgba(15, 23, 42, 0.6);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 1rem;
+            color: var(--text-main);
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 0.9rem;
+            resize: vertical;
+            transition: border-color 0.3s ease;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.2);
+        }
+
+        button {
+            background-color: var(--primary-color);
+            color: #ffffff;
+            border: none;
+            border-radius: 8px;
+            padding: 0.75rem 1.5rem;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+        }
+
+        button:hover {
+            background-color: var(--primary-hover);
+        }
+
+        button:disabled {
+            background-color: var(--border-color);
+            cursor: not-allowed;
+            color: var(--text-muted);
+        }
+
+        .output-section {
+            margin-top: 2rem;
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .output-section.active {
+            display: block;
+        }
+
+        .status-badge {
+            display: inline-block;
+            background-color: rgba(16, 185, 129, 0.1);
+            color: var(--success);
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            border: 1px solid rgba(16, 185, 129, 0.2);
+        }
+
+        .data-table-wrapper {
+            overflow-x: auto;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background-color: #0b1120;
+        }
+
+        th, td {
+            padding: 0.75rem 1rem;
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        th {
+            background-color: #1e293b;
+            font-weight: 600;
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        tr:hover td {
+            background-color: rgba(30, 41, 59, 0.5);
+        }
+
+        .loader {
+            border: 3px solid rgba(255,255,255,0.1);
+            border-radius: 50%;
+            border-top: 3px solid #fff;
+            width: 20px;
+            height: 20px;
+            animation: spin 1s linear infinite;
+            display: none;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <header>
+            <h1>Portal de Ingestão de Dados</h1>
+            <p class="subtitle">Escola do Futuro • Sistema desenvolvido exclusivamente para o escopo do Cientista de Dados.</p>
+        </header>
+
+        <main>
+            <div class="form-group">
+                <label for="inputData">Dataset Bruto (CSV simulado - insira valores separados por vírgula):</label>
+                <textarea id="inputData" placeholder="Exemplo: ID, Nome, Idade, Nota&#10;1, Maria, 22, 9.5&#10;2, João, , 8.0&#10;3, Ana, 25, "></textarea>
+            </div>
+
+            <button id="processBtn">
+                <span class="btn-text">Tratar e Ingerir Dados</span>
+                <div class="loader" id="btnLoader"></div>
+            </button>
+
+            <div class="output-section" id="outputSection">
+                <div class="status-badge">✓ Pipeline de Dados Concluído</div>
+                <label>Resultado do Tratamento (Valores nulos preenchidos/removidos):</label>
+                <div class="data-table-wrapper">
+                    <table id="dataTable">
+                        <thead id="tableHead"></thead>
+                        <tbody id="tableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // DOM Elements
+        const processBtn = document.getElementById('processBtn');
+        const inputData = document.getElementById('inputData');
+        const outputSection = document.getElementById('outputSection');
+        const btnText = document.querySelector('.btn-text');
+        const btnLoader = document.getElementById('btnLoader');
+        const tableHead = document.getElementById('tableHead');
+        const tableBody = document.getElementById('tableBody');
+
+        // Event Listener
+        processBtn.addEventListener('click', async () => {
+            const rawData = inputData.value.trim();
+            
+            if (!rawData) {
+                alert('Por favor, insira alguns dados para processamento.');
+                return;
+            }
+
+            // UI State: Loading
+            processBtn.disabled = true;
+            btnText.textContent = 'Processando...';
+            btnLoader.style.display = 'block';
+            outputSection.classList.remove('active');
+
+            try {
+                // Simulação da chamada ao Backend (Serverless Function que estaria no Vercel/Python/Node)
+                // Mantido no mesmo arquivo para fins de estudo conforme solicitado.
+                const processedData = await mockBackendDataProcessing(rawData);
+                
+                // Render Table
+                renderTable(processedData);
+                
+                // UI State: Success
+                outputSection.classList.add('active');
+            } catch (error) {
+                alert('Erro no processamento dos dados.');
+                console.error(error);
+            } finally {
+                // UI State: Reset
+                processBtn.disabled = false;
+                btnText.textContent = 'Tratar e Ingerir Dados';
+                btnLoader.style.display = 'none';
+            }
+        });
+
+        /**
+         * MOCK BACKEND: Simula o processamento que ocorreria em um backend Python/TS.
+         * Foco: Limpeza básica voltada para o escopo do Cientista de Dados (Tratamento de nulos/vazios).
+         */
+        function mockBackendDataProcessing(rawData) {
+            return new Promise((resolve) => {
+                setTimeout(() => {
+                    const lines = rawData.split('\n').filter(line => line.trim() !== '');
+                    if (lines.length === 0) return resolve({ headers: [], rows: [] });
+
+                    // Extrair e limpar cabeçalhos
+                    const headers = lines[0].split(',').map(h => h.trim());
+                    
+                    // Extrair e limpar linhas (Tratamento de missing values)
+                    const rows = [];
+                    for (let i = 1; i < lines.length; i++) {
+                        const cols = lines[i].split(',');
+                        const cleanCols = cols.map(c => {
+                            const val = c.trim();
+                            // Imputação básica de dados ausentes (Substitui vazio por 'NaN')
+                            return val === '' ? 'NaN' : val; 
+                        });
+                        
+                        // Garante que a linha tenha o mesmo número de colunas do cabeçalho
+                        while (cleanCols.length < headers.length) {
+                            cleanCols.push('NaN');
+                        }
+                        
+                        rows.push(cleanCols.slice(0, headers.length));
+                    }
+
+                    resolve({ headers, rows });
+                }, 1200); // Simulando delay de rede de 1.2 segundos
+            });
+        }
+
+        /**
+         * FRONTEND: Renderiza os dados processados em uma tabela HTML
+         */
+        function renderTable(data) {
+            // Clear previous
+            tableHead.innerHTML = '';
+            tableBody.innerHTML = '';
+
+            // Render Headers
+            const trHead = document.createElement('tr');
+            data.headers.forEach(header => {
+                const th = document.createElement('th');
+                th.textContent = header;
+                trHead.appendChild(th);
+            });
+            tableHead.appendChild(trHead);
+
+            // Render Rows
+            data.rows.forEach(row => {
+                const tr = document.createElement('tr');
+                row.forEach(cell => {
+                    const td = document.createElement('td');
+                    td.textContent = cell;
+                    // Highlight NaN values
+                    if (cell === 'NaN') {
+                        td.style.color = '#ef4444';
+                        td.style.fontStyle = 'italic';
+                    }
+                    tr.appendChild(td);
+                });
+                tableBody.appendChild(tr);
+            });
+        }
+    </script>
+</body>
+</html>
